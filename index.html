@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nairobi County Recreation, Rivers & Schools</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- HEADER -->
+  <div id="header">
+    <div id="header-left">
+      <div id="header-logo">🗾</div>
+      <div>
+        <h1>Nairobi City County</h1>
+        <p>Recreation · Rivers · Schools </p>
+      </div>
+    </div>
+    <div id="header-right">
+      <span class="hbadge" id="badge-schools">🏫 Schools</span>
+      <span class="hbadge" id="badge-rivers">🌊 Rivers</span>
+      <span class="hbadge" id="badge-recreation">🌿 Recreation</span>
+    </div>
+  </div>
+
+  <!-- METRICS BAR -->
+  <div id="metrics-bar">
+    <div class="metric-card" data-layer="schools">
+      <span class="metric-emoji">🎓</span>
+      <span class="metric-count" id="m-schools">0</span>
+      <span class="metric-label">Schools (Points)</span>
+    </div>
+    <div class="metric-card" data-layer="rivers">
+      <span class="metric-emoji">💧</span>
+      <span class="metric-count" id="m-rivers">0</span>
+      <span class="metric-label">Waterways (Lines)</span>
+    </div>
+    <div class="metric-card" data-layer="recreation">
+      <span class="metric-emoji">🌳</span>
+      <span class="metric-count" id="m-recreation">0</span>
+      <span class="metric-label">Recreation (Polygons)</span>
+    </div>
+    <div class="metric-divider"></div>
+    <div class="metric-card sm" data-filter-layer="schools" data-filter-val="college">
+      <span class="metric-count sm" id="m-college">0</span>
+      <span class="metric-label">Colleges</span>
+    </div>
+    <div class="metric-card sm" data-filter-layer="schools" data-filter-val="kindergarten">
+      <span class="metric-count sm" id="m-kinder">0</span>
+      <span class="metric-label">Kindergartens</span>
+    </div>
+    <div class="metric-card sm" data-filter-layer="schools" data-filter-val="Primary">
+      <span class="metric-count sm" id="m-primary">0</span>
+      <span class="metric-label">Primary</span>
+    </div>
+    <div class="metric-card sm" data-filter-layer="schools" data-filter-val="Secondary">
+      <span class="metric-count sm" id="m-secondary">0</span>
+      <span class="metric-label">Secondary</span>
+    </div>
+    <div class="metric-card sm" data-filter-layer="schools" data-filter-val="university">
+      <span class="metric-count sm" id="m-university">0</span>
+      <span class="metric-label">Universities</span>
+    </div>
+  </div>
+
+  <!-- FILTER BAR -->
+  <div id="filter-bar">
+    <!-- Search with autocomplete -->
+    <div id="search-wrapper">
+      <span>🔍</span>
+      <div id="autocomplete-container">
+        <input type="text" id="search-input" placeholder="Search features across all layers…" autocomplete="off" />
+      </div>
+      <button id="search-btn" onclick="applyFilters()">Search</button>
+      <button id="clear-btn" onclick="clearAll()">✕ Clear</button>
+    </div>
+    <select id="filter-layer" onchange="onLayerFilterChange()">
+      <option value="">All Layers</option>
+      <option value="schools">Schools</option>
+      <option value="rivers">Rivers</option>
+      <option value="recreation">Recreation</option>
+    </select>
+    <select id="filter-type" onchange="applyFilters()">
+      <option value="">All Types</option>
+    </select>
+  </div>
+
+  <!-- MAP -->
+  <div id="map"></div>
+
+  <!-- LEGEND — with toggle switches -->
+  <div id="legend">
+    <div class="leg-title">Map Legend</div>
+
+    <!-- Schools toggle -->
+    <div class="leg-toggle-row">
+      <label class="toggle-switch">
+        <input type="checkbox" id="toggle-schools" checked onchange="toggleLayer('schools', this.checked)" />
+        <span class="toggle-slider"></span>
+      </label>
+      <span class="leg-section-label">Schools</span>
+    </div>
+    <div class="leg-group" id="leg-group-schools">
+      <div class="leg-row"><span class="leg-sym point" style="background:#e84855"></span>College</div>
+      <div class="leg-row"><span class="leg-sym point" style="background:#f59e0b"></span>Kindergarten</div>
+      <div class="leg-row"><span class="leg-sym point" style="background:#3b82f6"></span>Primary</div>
+      <div class="leg-row"><span class="leg-sym point" style="background:#8b5cf6"></span>Secondary</div>
+      <div class="leg-row"><span class="leg-sym point" style="background:#ec4899"></span>University</div>
+    </div>
+
+    <!-- Rivers toggle -->
+    <div class="leg-toggle-row">
+      <label class="toggle-switch">
+        <input type="checkbox" id="toggle-rivers" checked onchange="toggleLayer('rivers', this.checked)" />
+        <span class="toggle-slider"></span>
+      </label>
+      <span class="leg-section-label">Rivers</span>
+    </div>
+    <div class="leg-group" id="leg-group-rivers">
+      <div class="leg-row"><span class="leg-sym line" style="background:#0ea5e9"></span>River</div>
+      <div class="leg-row"><span class="leg-sym line" style="background:#38bdf8"></span>Stream</div>
+      <div class="leg-row"><span class="leg-sym line" style="background:#7dd3fc"></span>Canal</div>
+      <div class="leg-row"><span class="leg-sym line" style="background:#bae6fd"></span>Drain</div>
+    </div>
+
+    <!-- Recreation toggle -->
+    <div class="leg-toggle-row">
+      <label class="toggle-switch">
+        <input type="checkbox" id="toggle-recreation" checked onchange="toggleLayer('recreation', this.checked)" />
+        <span class="toggle-slider"></span>
+      </label>
+      <span class="leg-section-label">Recreation</span>
+    </div>
+    <div class="leg-group" id="leg-group-recreation">
+      <div class="leg-row"><span class="leg-sym poly" style="background:#166534"></span>Forest</div>
+      <div class="leg-row"><span class="leg-sym poly" style="background:#15803d"></span>Nature reserve</div>
+      <div class="leg-row"><span class="leg-sym poly" style="background:#22c55e"></span>Park</div>
+      <div class="leg-row"><span class="leg-sym poly" style="background:#86efac"></span>Recreation ground</div>
+    </div>
+
+    <div class="leg-divider"></div>
+    <div class="leg-source">Source: OpenStreetMap via Overpass Turbo</div>
+  </div>
+
+  <!-- RESULT PILL -->
+  <div id="result-pill">Loading data…</div>
+
+  <!-- Suggestions rendered here at body level to avoid clipping -->
+  <ul id="suggestions-list"></ul>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>
